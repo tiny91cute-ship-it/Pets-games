@@ -1,1022 +1,117 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全物種生態飼育所（完整版・25種生物）</title>
-  <style>
-    :root {
-      --bg: #f4f7f2;
-      --card: #ffffff;
-      --text: #233027;
-      --muted: #607065;
-      --primary: #3b8256;
-      --primary-dark: #2a6340;
-      --accent: #f59e0b;
-      --danger: #dc2626;
-      --border: #dce6dc;
-      --radius: 16px;
-      --shadow: 0 8px 24px rgba(24, 48, 32, 0.08);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 16px;
-    }
-
-    .app { max-width: 1180px; margin: 0 auto; }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: var(--card);
-      padding: 14px 20px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-    }
-
-    .brand h1 { font-size: 1.35rem; color: var(--primary-dark); }
-    .brand p { font-size: 0.85rem; color: var(--muted); }
-
-    .header-stats { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    .badge {
-      background: #eef5ee;
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-    .badge.coin { background: #fef3c7; border-color: #fde68a; color: #92400e; }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
-      background: #e9efe9;
-      color: var(--text);
-    }
-    .btn:hover { filter: brightness(0.96); }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-dark { background: #334155; color: #fff; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn {
-      padding: 9px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .grid-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
-    @media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    /* Habitat Stage */
-    .stage {
-      position: relative;
-      height: 310px;
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid var(--border);
-      user-select: none;
-      margin-bottom: 14px;
-      transition: background 0.4s;
-    }
-    .habitat-meadow { background: linear-gradient(#bfe9ff 0%, #e6f7d9 62%, #7cb342 62%, #558b2f 100%); }
-    .habitat-soil { background: linear-gradient(#b3e5fc 0%, #b3e5fc 26%, #689f38 26%, #5d4037 33%, #4e342e 68%, #3e2723 100%); }
-    .habitat-forest { background: linear-gradient(#c8e6c9 0%, #81c784 60%, #4e342e 60%, #3e2723 100%); }
-    .habitat-water { background: linear-gradient(#4fc3f7 0%, #0288d1 65%, #01579b 100%); }
-    .habitat-sand { background: linear-gradient(#29b6f6 0%, #0277bd 60%, #e6d3a7 60%, #cbb47c 100%); }
-    .habitat-drain { background: linear-gradient(#374151 0%, #1f2937 62%, #111827 62%, #030712 100%); }
-    .habitat-night { background: linear-gradient(#0f172a 0%, #1e293b 65%, #14532d 65%, #052e16 100%); }
-    .habitat-flower { background: linear-gradient(#e0f7fa 0%, #fce4ec 62%, #8bc34a 62%, #689f38 100%); }
-    .habitat-volcano { background: linear-gradient(#ffedd5 0%, #fdba74 58%, #7c2d12 58%, #431407 100%); }
-
-    .stage.sleeping { filter: brightness(0.62) saturate(0.8); }
-    .stage.shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
-    @keyframes shake {
-      10%, 90% { transform: translate3d(-4px, 0, 0); }
-      20%, 80% { transform: translate3d(6px, 0, 0); }
-      30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
-      40%, 60% { transform: translate3d(8px, 0, 0); }
-    }
-
-    .pet-actor {
-      font-size: 92px;
-      cursor: pointer;
-      transition: transform 0.25s;
-      animation: breathe 2.6s ease-in-out infinite;
-      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.22));
-      z-index: 2;
-    }
-    .pet-actor.wriggle {
-      animation: wriggle 1.8s ease-in-out infinite;
-    }
-    .pet-actor.jump { animation: jump 0.45s ease; }
-    @keyframes breathe {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-6px) scale(1.03); }
-    }
-    @keyframes wriggle {
-      0%, 100% { transform: translateX(0) scaleX(1) rotate(-3deg); }
-      25% { transform: translateX(8px) scaleX(1.1) rotate(3deg); }
-      50% { transform: translateX(0) scaleX(0.92) rotate(-2deg); }
-      75% { transform: translateX(-8px) scaleX(1.08) rotate(2deg); }
-    }
-    @keyframes jump {
-      0% { transform: translateY(0) scale(1); }
-      40% { transform: translateY(-38px) scale(1.18); }
-      100% { transform: translateY(0) scale(1); }
-    }
-
-    .stage-label {
-      position: absolute; top: 10px; left: 12px;
-      background: rgba(255,255,255,0.88);
-      padding: 4px 10px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 700; z-index: 3;
-    }
-    .stage-stage {
-      position: absolute; top: 10px; right: 12px;
-      background: rgba(255,255,255,0.88);
-      padding: 4px 10px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 700;
-      color: var(--primary-dark); z-index: 3;
-    }
-    .poop-area {
-      position: absolute; bottom: 14px; left: 18px; right: 18px;
-      display: flex; gap: 8px; flex-wrap: wrap;
-      font-size: 28px; z-index: 3;
-    }
-    .poop-item { cursor: pointer; animation: pop 0.25s ease; }
-    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-
-    .float-msg {
-      position: absolute; top: 48%; left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(0,0,0,0.78); color: #fff;
-      padding: 6px 14px; border-radius: 999px;
-      font-weight: 700; font-size: 0.95rem;
-      pointer-events: none; animation: floatUp 1.3s forwards; z-index: 10;
-    }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0); }
-      100% { opacity: 0; transform: translate(-50%, -65px); }
-    }
-
-    /* Bars */
-    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .bar-box label { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
-    .bar-track { height: 10px; background: #e5ebe5; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
-    .fill-hunger { background: #f97316; }
-    .fill-happy { background: #ec4899; }
-    .fill-clean { background: #0ea5e9; }
-    .fill-health { background: #22c55e; }
-    .fill-exp { background: #8b5cf6; }
-
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    /* Chat */
-    .chat-box { display: flex; flex-direction: column; height: 410px; }
-    .chat-log {
-      flex: 1; overflow-y: auto;
-      background: #f8faf8; border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; margin-bottom: 10px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; font-size: 0.88rem; }
-    .msg.pet { background: #e3f2e8; align-self: flex-start; border-bottom-left-radius: 4px; }
-    .msg.user { background: #dbeafe; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .msg.sys { background: #fef3c7; align-self: center; font-size: 0.8rem; color: #92400e; }
-
-    .quick-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .quick-topics .btn { font-size: 0.78rem; padding: 5px 10px; }
-    .chat-input-row { display: flex; gap: 8px; }
-    .chat-input-row input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; }
-
-    /* Roster */
-    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
-    .species-card {
-      border: 2px solid var(--border); border-radius: 14px;
-      padding: 12px; text-align: center; cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s; background: #fff;
-    }
-    .species-card:hover { transform: translateY(-2px); border-color: var(--primary); }
-    .species-card.active { border-color: var(--primary); background: #f0f9f2; }
-    .species-emoji { font-size: 42px; margin-bottom: 4px; }
-    .species-card h4 { font-size: 0.98rem; }
-    .species-card small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
-
-    /* Shop & Guide */
-    .shop-grid, .guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-    .item-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-      background: #fcfdfc; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 8px;
-    }
-
-    /* Mini Game Canvas */
-    #catchCanvas {
-      width: 100%; max-width: 520px; height: 280px;
-      background: linear-gradient(#dbeafe, #f0fdf4);
-      border: 2px solid var(--border); border-radius: 12px;
-      display: block; margin: 10px auto; cursor: crosshair; touch-action: none;
-    }
-
-    /* Death / Memorial Overlay */
-    .memorial-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
-      display: none; align-items: center; justify-content: center;
-      z-index: 999; padding: 16px;
-    }
-    .memorial-overlay.open { display: flex; }
-    .memorial-card {
-      background: #fff; border-radius: 20px; padding: 24px;
-      max-width: 520px; width: 100%; text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-    }
-    .wooden-fish {
-      font-size: 72px; cursor: pointer; display: inline-block;
-      margin: 12px 0; transition: transform 0.08s; user-select: none;
-    }
-    .wooden-fish:active { transform: scale(0.85); }
-
-    .quiz-option {
-      display: block; width: 100%; text-align: left;
-      padding: 10px 12px; margin: 8px 0;
-      border: 1px solid var(--border); border-radius: 10px;
-      background: #f8faf8; cursor: pointer; font-weight: 500;
-    }
-    .quiz-option:hover { background: #e8f3ea; }
-    .hidden { display: none !important; }
-  </style>
-</head>
-<body>
-<div class="app">
-  <header>
-    <div class="brand">
-      <h1>🌿 全物種生態飼育所（25種生物版）</h1>
-      <p>新增花園鰻、蟑螂、蜘蛛、蚊子與所有會蠕動的生物・粗獷語音喚醒・超渡測驗</p>
-    </div>
-    <div class="header-stats">
-      <span class="badge coin">💰 金幣：<span id="coinVal">150</span></span>
-      <span class="badge">🥗 飼料：<span id="feedVal">5</span></span>
-      <button class="btn" id="speedBtn" onclick="toggleSpeed()">時間：1x</button>
-      <button class="btn btn-danger" onclick="forceDangerTest()" title="測試動物死亡與超渡測驗流程">⚠️ 測試死亡</button>
-    </div>
-  </header>
-
-  <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('sanctuary', this)">🏡 飼育所</button>
-    <button class="tab-btn" onclick="switchTab('roster', this)">🐾 選擇物種 (25)</button>
-    <button class="tab-btn" onclick="switchTab('games', this)">🎮 賺錢小遊戲</button>
-    <button class="tab-btn" onclick="switchTab('shop', this)">🛒 生態商店</button>
-    <button class="tab-btn" onclick="switchTab('guide', this)">📘 飼養知識圖鑑</button>
-  </nav>
-
-  <!-- TAB: Sanctuary -->
-  <section id="tab-sanctuary" class="tab-panel">
-    <div class="grid-main">
-      <div class="card">
-        <div id="stage" class="stage habitat-soil">
-          <div class="stage-label" id="habitatLabel">土壤剖面棲地</div>
-          <div class="stage-stage" id="stageLabel">Lv.1 新生/蛋期</div>
-          <div class="pet-actor" id="petActor" onclick="petTouch()" title="點擊撫摸寵物">🥚</div>
-          <div class="poop-area" id="poopArea"></div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h2 id="petTitle" style="font-size:1.2rem;">蚯蚓（阿土）</h2>
-            <small id="petAbilityDesc" style="color:var(--muted);">專屬能力：翻土鬆土</small>
-          </div>
-          <span class="badge" id="statusBadge">狀態：健康活力</span>
-        </div>
-
-        <div class="bars">
-          <div class="bar-box">
-            <label><span>🍖 飽食度</span><span id="hungerTxt">80%</span></label>
-            <div class="bar-track"><div id="hungerBar" class="bar-fill fill-hunger" style="width:80%"></div></div>
-          </div>
-          <div class="bar-box">
-            <label><span>💖 心情值</span><span id="happyTxt">80%</span></label>
-            <div class="bar-track"><div id="happyBar" class="bar-fill fill-happy" style="width:80%"></div></div>
-          </div>
-          <div class="bar-box">
-            <label><span>✨ 清潔度</span><span id="cleanTxt">85%</span></label>
-            <div class="bar-track"><div id="cleanBar" class="bar-fill fill-clean" style="width:85%"></div></div>
-          </div>
-          <div class="bar-box">
-            <label><span>❤️ 健康值</span><span id="healthTxt">100%</span></label>
-            <div class="bar-track"><div id="healthBar" class="bar-fill fill-health" style="width:100%"></div></div>
-          </div>
-          <div class="bar-box" style="grid-column: 1 / -1;">
-            <label><span>🌱 成長經驗值</span><span id="expTxt">0 / 100</span></label>
-            <div class="bar-track"><div id="expBar" class="bar-fill fill-exp" style="width:0%"></div></div>
-          </div>
-        </div>
-
-        <div class="actions">
-          <button class="btn btn-primary" onclick="feedPet()">🍽️ 餵食 (-1飼料)</button>
-          <button class="btn" onclick="cleanAllPoop()">🧹 清大便 & 打掃</button>
-          <button class="btn btn-accent" id="abilityBtn" onclick="useAbility()">🌱 發揮生態能力</button>
-          <button class="btn btn-dark" id="sleepBtn" onclick="toggleSleep()">🌙 關燈睡覺</button>
-        </div>
-      </div>
-
-      <div class="card chat-box">
-        <h3 style="margin-bottom:8px;">💬 和寵物聊天 & 學習知識</h3>
-        <div class="chat-log" id="chatLog"></div>
-        <div class="quick-topics">
-          <button class="btn" onclick="quickChat('你喜歡吃什麼？')">你喜歡吃什麼？</button>
-          <button class="btn" onclick="quickChat('你對生態有什麼幫助？')">生態能力？</button>
-          <button class="btn" onclick="quickChat('怎麼照顧你最好？')">怎麼照顧你？</button>
-          <button class="btn" onclick="quickChat('講一個冷知識')">冷知識！</button>
-        </div>
-        <div class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="跟寵物說句話..." onkeydown="if(event.key==='Enter') sendChat()" />
-          <button class="btn btn-primary" onclick="sendChat()">送出</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB: Roster -->
-  <section id="tab-roster" class="tab-panel hidden">
-    <div class="card">
-      <h2 style="margin-bottom:6px;">選擇要飼養的物種（共 25 種）</h2>
-      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;">涵蓋花園鰻、蟑螂、蜘蛛、蚊子、蚯蚓及所有會蠕動的軟體／環節／幼蟲生物。</p>
-      <div class="filter-row" id="filterRow"></div>
-      <div class="roster-grid" id="rosterGrid"></div>
-    </div>
-  </section>
-
-  <!-- TAB: Games -->
-  <section id="tab-games" class="tab-panel hidden">
-    <div class="grid-main">
-      <div class="card" style="text-align:center;">
-        <h2>🧺 生態採集接接樂（賺金幣）</h2>
-        <p style="color:var(--muted); font-size:0.88rem;">移動滑鼠或手指接取水果/葉子 (+10金幣)，避開塑膠垃圾 (-5秒)！</p>
-        <div style="margin-top:8px; font-weight:700;">
-          分數：<span id="gameScore">0</span> ｜ 剩餘時間：<span id="gameTime">30</span>s
-        </div>
-        <canvas id="catchCanvas" width="520" height="280"></canvas>
-        <button class="btn btn-primary" onclick="startCatchGame()">▶️ 開始採集遊戲</button>
-      </div>
-
-      <div class="card">
-        <h2>🧠 生態快問快答（答對 +30 金幣）</h2>
-        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">邊玩邊學習動物與飼養的正確知識！</p>
-        <div id="quizBox"></div>
-        <button class="btn btn-accent" style="margin-top:10px;" onclick="loadTriviaQuiz()">下一題</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB: Shop -->
-  <section id="tab-shop" class="tab-panel hidden">
-    <div class="card">
-      <h2 style="margin-bottom:12px;">🛒 生態飼料與照護商店</h2>
-      <div class="shop-grid" id="shopGrid"></div>
-    </div>
-  </section>
-
-  <!-- TAB: Guide -->
-  <section id="tab-guide" class="tab-panel hidden">
-    <div class="card">
-      <h2 style="margin-bottom:12px;">📘 全物種飼養知識圖鑑（25 種）</h2>
-      <div class="guide-grid" id="guideGrid"></div>
-    </div>
-  </section>
-</div>
-
-<!-- Death / Chanting / Quiz Modal -->
-<div class="memorial-overlay" id="memorialOverlay">
-  <div class="memorial-card">
-    <div id="memorialStep1">
-      <div style="font-size:64px;">🪦</div>
-      <h2 style="color:var(--danger); margin:8px 0;" id="deadTitle">寵物因照料不周離開了…</h2>
-      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:12px;">
-        主人未盡責導致生命消逝。請先誠心敲擊木魚念經超渡 <b>10 次</b>，並通過<b>動物知識測驗</b>，才能重新領養新寵物。
-      </p>
-      <div class="wooden-fish" onclick="hitWoodenFish()" title="點擊敲木魚念經">🪵</div>
-      <p style="font-weight:700; font-size:1.1rem;">念經進度：<span id="chantCount">0</span> / 10</p>
-      <p id="chantText" style="color:var(--primary-dark); min-height:24px; margin-top:6px; font-weight:600;"></p>
-    </div>
-
-    <div id="memorialStep2" class="hidden">
-      <h2>📝 飼養責任資格測驗</h2>
-      <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">請答對至少 2 / 3 題，證明你已經學會正確照顧生命！</p>
-      <div id="reviveQuizBox" style="text-align:left;"></div>
-    </div>
-  </div>
-</div>
-
-<script>
-  const SPECIES = [
-    // 蠕動生物區
-    { id: 'worm', name: '蚯蚓', nick: '阿土', group: '蠕動生物', wriggle: true, emoji: '🪱', egg: '🥚', habitat: 'habitat-soil', habitatName: '土壤剖面棲地', ability: '翻土鬆土', abilityDesc: '翻鬆土壤增加透氣度並產生腐植質', food: '腐植落葉與果皮泥', trivia: '蚯蚓沒有肺，而是透過濕潤的皮膚進行呼吸，翻土能幫助農作物生長！', care: '保持土壤微濕但不積水，提供無油無鹽的蔬果殘渣。' },
-    { id: 'snail', name: '蝸牛', nick: '捲捲', group: '蠕動生物', wriggle: true, emoji: '🐌', egg: '🥚', habitat: 'habitat-forest', habitatName: '濕潤腐葉層', ability: '分泌黏液', abilityDesc: '分泌保護黏液並分解枯葉', food: '嫩菜葉與蛋殼粉(補鈣)', trivia: '蝸牛移動時會分泌黏液減少摩擦，而且牠們需要鈣質來修補外殼！', care: '維持高濕度並定期噴水，提供蛋殼或墨魚骨補充鈣質。' },
-    { id: 'slug', name: '蛞蝓', nick: '滑滑', group: '蠕動生物', wriggle: true, emoji: '🪱', egg: '🥚', habitat: 'habitat-forest', habitatName: '陰暗苔蘚地', ability: '分解落葉', abilityDesc: '把枯敗植物轉化為土壤養分', food: '真菌、腐葉與蔬果', trivia: '蛞蝓其實就是沒有硬殼的蝸牛，牠們的呼吸孔位在身體右側！', care: '非常怕乾燥與鹽分，環境必須保持陰涼濕潤。' },
-    { id: 'caterpillar', name: '毛毛蟲', nick: '肥肥', group: '蠕動生物', wriggle: true, emoji: '🐛', egg: '🥚', habitat: 'habitat-flower', habitatName: '嫩葉枝頭', ability: '進食羽化', abilityDesc: '狂吃葉片累積能量準備結繭化蝶', food: '新鮮無農藥嫩葉', trivia: '毛毛蟲看起來有很多隻腳，但其實只有前面 6 隻是真正的足，後面是腹足！', care: '需提供對應種類的寄主植物葉片，切勿接觸農藥。' },
-    { id: 'leech', name: '水蛭', nick: '吸吸', group: '蠕動生物', wriggle: true, emoji: '🪱', egg: '🥚', habitat: 'habitat-water', habitatName: '淡水水草池', ability: '伸縮游動', abilityDesc: '在水底波浪狀蠕動並淨化微生環境', food: '水生微生物與有機碎屑', trivia: '水蛭前後各有一個吸盤，移動時會像尺蠖一樣一屈一伸前進。', care: '保持乾淨微流動的淡水，避免容器封死缺氧。' },
-    { id: 'seacucumber', name: '海參', nick: 'Ｑ寶', group: '蠕動生物', wriggle: true, emoji: '🥒', egg: '🥚', habitat: 'habitat-sand', habitatName: '珊瑚砂海床', ability: '吞砂濾淨', abilityDesc: '吞入海砂濾食有機物再排出潔淨砂粒', food: '海底有機碎屑與藻類', trivia: '海參是「海洋清道夫」，沒有大腦卻能靠神經環維持生態平衡。', care: '需要穩定鹽度與厚砂底床，水溫不可過高。' },
-    { id: 'millipede', name: '千足蟲', nick: '百步', group: '蠕動生物', wriggle: true, emoji: '🐛', egg: '🥚', habitat: 'habitat-forest', habitatName: '森林枯木堆', ability: '波浪分解', abilityDesc: '上百隻腳波浪蠕動並分解腐植質', food: '腐爛落葉與枯木', trivia: '千足蟲每一節身體其實有兩對腳，牠們不會咬人，遇險只會捲成圈圈。', care: '鋪設厚層濕潤腐葉土與枯木，保持良好通風。' },
-    { id: 'sandworm', name: '沙蠶', nick: '海蚯蚓', group: '蠕動生物', wriggle: true, emoji: '🪱', egg: '🥚', habitat: 'habitat-sand', habitatName: '潮間帶泥砂', ability: '潮間翻砂', abilityDesc: '在海砂裡挖洞促進含氧量交換', food: '海藻碎屑與小型有機物', trivia: '沙蠶是海洋裡的環節動物，被稱為「海中的蚯蚓」，是魚類的重要食物。', care: '使用潮間帶細砂與海水，維持適當潮濕度。' },
-
-    // 新增指定：花園鰻、蟑螂、蜘蛛、蚊子
-    { id: 'gardeneel', name: '花園鰻', nick: '搖搖', group: '海洋生物', wriggle: true, emoji: '🐍', egg: '🥚', habitat: 'habitat-sand', habitatName: '珊瑚砂底海域', ability: '砂底濾食', abilityDesc: '從砂洞探頭隨水流搖擺捕食浮游生物', food: '海水浮游生物與豐年蝦', trivia: '花園鰻群聚在砂質海床，像海裡隨風搖曳的花園，受驚嚇會瞬間縮回洞裡！', care: '必須有非常厚的細珊瑚砂層，並保持水流溫和穩定。' },
-    { id: 'cockroach', name: '蟑螂', nick: '小強', group: '昆蟲類', emoji: '🪳', egg: '🥚', habitat: 'habitat-drain', habitatName: '陰暗排水縫隙', ability: '超級清道夫', abilityDesc: '分解環境中任何有機碎屑與腐敗物', food: '廚餘碎屑、澱粉與有機質', trivia: '蟑螂在地球上已存活超過 3 億年，在野外其實是分解腐葉的重要清道夫！', care: '飼養箱需嚴格密封防逃逸，並提供陰暗遮蔽處與水源。' },
-    { id: 'spider', name: '蜘蛛', nick: '阿網', group: '節肢類', emoji: '🕷️', egg: '🥚', habitat: 'habitat-forest', habitatName: '林間蛛網角', ability: '結網捕蟲', abilityDesc: '編織超強韌蛛絲攔截飛蚊與害蟲', food: '小型蒼蠅、蚊子與蟋蟀', trivia: '蜘蛛其實不是昆蟲（牠有 8 隻腳），同重量的蜘蛛絲強度甚至超越鋼鐵！', care: '需提供垂直攀爬結構讓牠結網，避免頻繁破壞蛛網。' },
-    { id: 'mosquito', name: '蚊子', nick: '嗡嗡惡霸', group: '昆蟲類', emoji: '🦟', egg: '🥚', habitat: 'habitat-water', habitatName: '靜止水窪畔', ability: '水域食物鏈', abilityDesc: '幼蟲孑孓濾食水中微生物並成為魚蛙食物', food: '花蜜（雄蚊）與植物汁液', trivia: '其實只有「需要產卵的雌蚊」才會吸血，平時公蚊和母蚊都靠吸花蜜維生！', care: '飼養觀察需全程加裝細網防止飛出，並了解積水容器孳生風險。' },
-
-    // 原有昆蟲與生物
-    { id: 'bee', name: '蜜蜂', nick: '嗡嗡', group: '昆蟲類', emoji: '🐝', egg: '🥚', habitat: 'habitat-flower', habitatName: '花海草地', ability: '採蜜授粉', abilityDesc: '替植物傳粉並釀造蜂蜜賺取金幣', food: '新鮮花蜜與花粉', trivia: '蜜蜂會跳「8字搖擺舞」告訴同伴花蜜的方向和距離！', care: '需要充足的開花植物環境，避免農藥污染。' },
-    { id: 'beetle', name: '獨角仙', nick: '阿角', group: '昆蟲類', emoji: '🪲', egg: '🥚', habitat: 'habitat-forest', habitatName: '腐木森林', ability: '分解腐木', abilityDesc: '分解枯木回歸大自然養分', food: '甲蟲果凍與發酵腐植土', trivia: '獨角仙幼蟲以腐爛的木頭為食，是森林裡重要的清潔工。', care: '幼蟲期需要厚實的發酵木屑，成蟲期避免環境過於乾燥。' },
-    { id: 'firefly', name: '螢火蟲', nick: '小光', group: '昆蟲類', emoji: '✨', egg: '🥚', habitat: 'habitat-night', habitatName: '夜間溪畔', ability: '夜間發光', abilityDesc: '散發冷光照明生態系並吸引夥伴', food: '小型螺類與清澈露水', trivia: '螢火蟲發出的是幾乎不產生熱能的「生物冷光」，效率極高！', care: '水質必須非常乾淨且遠離光害，否則無法順利繁衍。' },
-    { id: 'butterfly', name: '蝴蝶', nick: '彩羽', group: '昆蟲類', emoji: '🦋', egg: '🥚', habitat: 'habitat-flower', habitatName: '蝶舞花園', ability: '花間傳粉', abilityDesc: '在花叢間飛舞協助植物授粉', food: '柑橘蜜汁與花蜜', trivia: '蝴蝶是用「腳上的味覺受器」來品嚐花蜜甜不甜的！', care: '幼蟲期需要特定的寄主植物葉片，成蟲期需要寬敞空間飛舞。' },
-    { id: 'mantis', name: '螳螂', nick: '阿斬', group: '昆蟲類', emoji: '🦗', egg: '🥚', habitat: 'habitat-forest', habitatName: '綠葉灌木', ability: '捕捉害蟲', abilityDesc: '保護植物免受蚜蟲與害蟲侵害', food: '小型昆蟲', trivia: '螳螂是少數可以把頭部轉動約 180 度的昆蟲，視力非常敏銳。', care: '屬於獨居肉食性昆蟲，不可多隻混養，並需適度噴水保濕。' },
-    { id: 'cat', name: '橘貓', nick: '胖橘', group: '哺乳類', emoji: '🐱', egg: '🧺', habitat: 'habitat-meadow', habitatName: '溫暖草坪', ability: '療癒呼嚕', abilityDesc: '發出呼嚕聲療癒主人提升幸福感', food: '無穀貓糧與鮮魚罐頭', trivia: '貓咪的呼嚕聲頻率在 25~150 Hz，研究認為有助於放鬆與骨骼修復。', care: '每天清理貓砂盆、補充乾淨飲水並陪牠玩逗貓棒。' },
-    { id: 'shiba', name: '柴犬', nick: '阿柴', group: '哺乳類', emoji: '🐕', egg: '🧺', habitat: 'habitat-meadow', habitatName: '陽光庭園', ability: '看門尋寶', abilityDesc: '在庭院巡邏並挖出隱藏金幣', food: '均衡犬糧與雞肉乾', trivia: '柴犬的雙層被毛讓牠們非常耐寒，但換毛季需要勤勞梳毛。', care: '每天需要外出散步放電，維持關節與心理健康。' },
-    { id: 'capybara', name: '水豚', nick: '柚子', group: '哺乳類', emoji: '🐹', egg: '🧺', habitat: 'habitat-water', habitatName: '溫泉水池', ability: '溫泉冥想', abilityDesc: '安撫所有生態夥伴並增加收益', food: '新鮮牧草與蔬果', trivia: '水豚是世界上最大的嚙齒動物，個性非常溫和，常和其他動物做朋友。', care: '必須提供可以泡澡的水池與大量高纖維牧草。' },
-    { id: 'owl', name: '雪鴞', nick: '白羽', group: '鳥類', emoji: '🦉', egg: '🥚', habitat: 'habitat-night', habitatName: '星空雪林', ability: '夜間偵察', abilityDesc: '安靜飛行並帶回夜間收集的寶物', food: '新鮮生肉與小魚', trivia: '雪鴞的羽毛邊緣有特殊鋸齒，飛行時幾乎完全沒有聲音！', care: '需要涼爽寬敞的棲所與穩定的夜間活動時間。' },
-    { id: 'chameleon', name: '變色龍', nick: '阿變', group: '爬蟲類', emoji: '🦎', egg: '🥚', habitat: 'habitat-forest', habitatName: '熱帶樹枝', ability: '偽裝潛行', abilityDesc: '隨心情變色並快速捕食飛蟲', food: '活性蟋蟀與葉菜', trivia: '變色龍變色主要是為了表達情緒、調節體溫與同類溝通。', care: '需要通風良好、有攀爬樹枝與 UV 燈照的環境。' },
-    { id: 'frog', name: '紅眼樹蛙', nick: '咕呱', group: '兩棲類', emoji: '🐸', egg: '🥚', habitat: 'habitat-water', habitatName: '雨林池塘', ability: '預測降雨', abilityDesc: '感知濕度變化並清除蚊蟲', food: '小型果蠅與蟋蟀', trivia: '紅眼樹蛙受到驚嚇時會突然張開鮮紅大眼嚇退天敵。', care: '需保持高濕度與乾淨無氯的飲水環境。' },
-    { id: 'shark', name: '小鯨鯊', nick: '波波', group: '海洋生物', emoji: '🦈', egg: '🥚', habitat: 'habitat-water', habitatName: '蔚藍珊瑚海', ability: '淨化海域', abilityDesc: '濾食浮游生物維持海洋平衡', food: '浮游生物與磷蝦', trivia: '鯨鯊是世界上體型最大的魚類，但牠們其實是溫馴的濾食性動物！', care: '需要廣闊且水質穩定的海水環境。' },
-    { id: 'dragon', name: '小火龍', nick: '焰仔', group: '奇幻生物', emoji: '🐉', egg: '🥚', habitat: 'habitat-volcano', habitatName: '赤岩火山口', ability: '鍛造暖焰', abilityDesc: '噴出溫暖火焰鍛造寶石賺大錢', food: '烤肉串與火焰果', trivia: '傳說中幼龍從破蛋開始就需要主人的耐心陪伴才能學會控制火候。', care: '保持環境乾燥溫暖，並定期清理火山灰與排泄物。' }
-  ];
-
-  const SHOP_ITEMS = [
-    { id: 'feed1', name: '綜合有機飼料 (x3)', price: 30, desc: '補充 3 份通用飼料，適合所有物種。', action: () => { state.feed += 3; } },
-    { id: 'feed5', name: '豪華生態飼料箱 (x8)', price: 65, desc: '超值組！補充 8 份飼料。', action: () => { state.feed += 8; } },
-    { id: 'tonic', name: '活力營養露', price: 45, desc: '立即恢復當前寵物 +35% 健康與 +25% 心情。', action: () => { const p = curPet(); p.health = Math.min(100, p.health + 35); p.happy = Math.min(100, p.happy + 25); floatText('✨ 健康與心情大提升！'); } },
-    { id: 'growth', name: '快速成長精華', price: 60, desc: '讓當前寵物立即獲得 +60 成長經驗值！', action: () => { addExp(60); floatText('🌟 經驗 +60！'); } }
-  ];
-
-  const TRIVIA_LIST = [
-    { q: '蚯蚓是透過什麼器官來呼吸的？', opts: ['肺部', '濕潤的皮膚', '鰓', '氣管'], a: 1 },
-    { q: '哪一種蚊子才會為了產卵而吸食血液？', opts: ['雄蚊', '雌蚊', '全部都會', '都不會'], a: 1 },
-    { q: '花園鰻遇到危險或驚嚇時會怎麼做？', opts: ['噴墨汁', '瞬間縮回砂洞裡', '飛出水面', '大吼大叫'], a: 1 },
-    { q: '蜘蛛其實不是昆蟲，牠有幾隻腳？', opts: ['4 隻', '6 隻', '8 隻', '10 隻'], a: 2 },
-    { q: '海參被稱為海洋裡的什麼角色？', opts: ['海底照明燈', '海洋清道夫', '頂級掠食者', '造浪大師'], a: 1 },
-    { q: '為什麼不能隨便讓動物環境積水或長期髒污？', opts: ['會變好看', '容易滋生病菌導致生病死亡', '能增加金幣', '沒任何影響'], a: 1 }
-  ];
-
-  const CHANT_PHRASES = [
-    '南無阿彌陀佛…', '願你安息，不再受苦…', '主人知錯了，對不起…',
-    '嗡嘛呢叭咪吽…', '希望你下輩子能遇見更好的環境…', '誠心懺悔，下次一定細心照顧…'
-  ];
-
-  const STAGES = [
-    { lv: 1, min: 0, name: 'Lv.1 新生/蛋期' },
-    { lv: 2, min: 50, name: 'Lv.2 成長期' },
-    { lv: 3, min: 130, name: 'Lv.3 成體期' },
-    { lv: 4, min: 250, name: 'Lv.4 生態大師期' }
-  ];
-
-  let state = loadState();
-  let speed = 1;
-  let audioCtx = null;
-  let chantProgress = 0;
-  let reviveIndex = 0;
-  let reviveScore = 0;
-  let currentTrivia = null;
-  let activeFilter = '全部';
-
-  function defaultPetState() {
-    return { hunger: 82, happy: 84, clean: 86, health: 100, exp: 0, poops: 0, sleeping: false, dead: false };
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>復古電子寵物機 — 親愛的主人歡迎回家</title>
+<style>
+  :root {
+    --ui-bg: #1e293b;
+    --shell-color: #f9a8d4;
+    --shell-dark: #db2777;
+    --lcd-bg: #dbe6c6;
+    --lcd-grid: rgba(45, 58, 40, 0.08);
+    --lcd-ink: #1f2b1c;
+    --font-main: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    font-family: var(--font-main);
+    background: var(--ui-bg);
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    font-size: 18px;
   }
 
-  function loadState() {
-    try {
-      const saved = JSON.parse(localStorage.getItem('eco_sanctuary_v4'));
-      if (saved && saved.pets) return saved;
-    } catch {}
-    const pets = {};
-    SPECIES.forEach(s => pets[s.id] = defaultPetState());
-    return { coins: 150, feed: 5, currentId: 'gardeneel', pets };
+  /* ===== 全螢幕前置頁：選擇外殼風格 ===== */
+  .setup-screen {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; gap: 22px; overflow-y: auto;
+  }
+  .setup-screen h1 { font-size: 2.2rem; color: #fde047; letter-spacing: 2px; }
+  .setup-group { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .setup-group h2 { font-size: 1.4rem; color: #e2e8f0; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+  .choice-card {
+    padding: 14px 22px; border-radius: 18px; border: 3px solid #475569;
+    background: #334155; color: #fff; font-size: 1.2rem; font-weight: 700;
+    cursor: pointer; transition: 0.2s; min-width: 130px;
+  }
+  .choice-card:hover { transform: scale(1.05); }
+  .choice-card.active { border-color: #fde047; background: #475569; box-shadow: 0 0 18px rgba(253,224,71,0.45); }
+  .start-btn {
+    padding: 16px 42px; font-size: 1.5rem; font-weight: 900; border: none;
+    border-radius: 999px; background: #22c55e; color: #052e16; cursor: pointer;
+    box-shadow: 0 8px 0 #15803d; transition: 0.1s;
+  }
+  .start-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #15803d; }
+
+  /* ===== 復古電子寵物機外殼 ===== */
+  .device {
+    position: relative;
+    width: min(96vw, 560px);
+    background: var(--shell-color);
+    border: 8px solid var(--shell-dark);
+    padding: 28px 26px 26px;
+    border-radius: 48% 48% 42% 42% / 44% 44% 38% 38%;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.55), inset 0 8px 18px rgba(255,255,255,0.45);
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    transition: all 0.3s;
+  }
+  .device.shape-heart { border-radius: 36% 36% 48% 48% / 26% 26% 52% 52%; }
+  .device.shape-cat { border-radius: 32% 32% 44% 44% / 30% 30% 42% 42%; }
+  .device.shape-cat::before, .device.shape-cat::after {
+    content: ''; position: absolute; top: -28px; width: 72px; height: 72px;
+    background: var(--shell-color); border: 8px solid var(--shell-dark);
+    border-bottom: none; border-radius: 18px 50% 0 0; z-index: -1;
+  }
+  .device.shape-cat::before { left: 68px; transform: rotate(-18deg); }
+  .device.shape-cat::after { right: 68px; transform: rotate(18deg) scaleX(-1); }
+
+  .device.theme-bw {
+    --shell-color: #e5e7eb; --shell-dark: #111827;
+    --lcd-bg: #eef2e6; --lcd-ink: #111827;
+    filter: grayscale(100%) contrast(1.12);
+  }
+  .device.theme-mint { --shell-color: #a7f3d0; --shell-dark: #059669; }
+  .device.theme-cream { --shell-color: #fef08a; --shell-dark: #ca8a04; }
+  .device.theme-purple { --shell-color: #d8b4fe; --shell-dark: #7e22ce; }
+
+  .brand-tag {
+    font-size: 1.15rem; font-weight: 900; color: var(--shell-dark);
+    letter-spacing: 3px; text-shadow: 0 1px 0 rgba(255,255,255,0.7);
   }
 
-  function saveState() {
-    localStorage.setItem('eco_sanctuary_v4', JSON.stringify(state));
+  /* ===== 液晶螢幕 (網格可愛風) ===== */
+  .lcd-frame {
+    width: 100%;
+    background: #1e293b;
+    padding: 12px;
+    border-radius: 26px;
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.65);
+  }
+  .lcd {
+    position: relative;
+    width: 100%;
+    height: 430px;
+    background: var(--lcd-bg);
+    background-image:
+      linear-gradient(var(--lcd-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--lcd-grid) 1px, transparent 1px);
+    background-size: 8px 8px;
+    border-radius: 16px;
+    overflow: hidden;
+    color: var(--lcd-ink);
+    display: flex; flex-direction: column;
+    border: 3px solid #0f172a;
   }
 
-  function curSpecies() { return SPECIES.find(s => s.id === state.currentId) || SPECIES[0]; }
-  function curPet() {
-    if (!state.pets[state.currentId]) state.pets[state.currentId] = defaultPetState();
-    return state.pets[state.currentId];
-  }
-
-  function getStage(exp) {
-    let st = STAGES[0];
-    for (const s of STAGES) if (exp >= s.min) st = s;
-    return st;
-  }
-
-  function ensureAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-
-  function playTone(freq, dur = 0.12, type = 'sine', vol = 0.15) {
-    try {
-      ensureAudio();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch {}
-  }
-
-  function speakRoughWakeUp() {
-    playTone(95, 0.35, 'sawtooth', 0.25);
-    setTimeout(() => playTone(72, 0.45, 'square', 0.2), 140);
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance('起床！重睡！');
-      u.lang = 'zh-TW';
-      u.pitch = 0.28;
-      u.rate = 0.85;
-      u.volume = 1.0;
-      window.speechSynthesis.speak(u);
-    }
-  }
-
-  function floatText(txt) {
-    const stage = document.getElementById('stage');
-    const el = document.createElement('div');
-    el.className = 'float-msg';
-    el.textContent = txt;
-    stage.appendChild(el);
-    setTimeout(() => el.remove(), 1300);
-  }
-
-  function addChat(role, text) {
-    const log = document.getElementById('chatLog');
-    const div = document.createElement('div');
-    div.className = 'msg ' + role;
-    div.textContent = text;
-    log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
-  }
-
-  function addExp(amount) {
-    const p = curPet();
-    const before = getStage(p.exp).lv;
-    p.exp += amount;
-    const after = getStage(p.exp).lv;
-    if (after > before) {
-      floatText(`🎉 進化成 ${getStage(p.exp).name}！`);
-      addChat('sys', `恭喜！${curSpecies().name} 長大了，進入「${getStage(p.exp).name}」！`);
-      playTone(523, 0.15); setTimeout(() => playTone(659, 0.2), 120);
-    }
-  }
-
-  function render() {
-    const sp = curSpecies();
-    const p = curPet();
-    const st = getStage(p.exp);
-
-    document.getElementById('coinVal').textContent = Math.floor(state.coins);
-    document.getElementById('feedVal').textContent = state.feed;
-
-    const stageEl = document.getElementById('stage');
-    stageEl.className = `stage ${sp.habitat} ${p.sleeping ? 'sleeping' : ''}`;
-    document.getElementById('habitatLabel').textContent = sp.habitatName;
-    document.getElementById('stageLabel').textContent = st.name;
-
-    const actor = document.getElementById('petActor');
-    actor.textContent = p.dead ? '🪦' : (st.lv === 1 ? sp.egg : sp.emoji);
-    actor.className = `pet-actor ${(!p.dead && !p.sleeping && sp.wriggle && st.lv > 1) ? 'wriggle' : ''}`;
-    actor.style.fontSize = st.lv === 1 ? '76px' : st.lv === 2 ? '84px' : st.lv === 3 ? '98px' : '112px';
-
-    document.getElementById('petTitle').textContent = `${sp.name}（${sp.nick}）`;
-    document.getElementById('petAbilityDesc').textContent = `專屬能力：${sp.ability} — ${sp.abilityDesc}`;
-    document.getElementById('abilityBtn').textContent = `⚡ ${sp.ability}`;
-
-    const sleepBtn = document.getElementById('sleepBtn');
-    sleepBtn.textContent = p.sleeping ? '📢 起床重睡！' : '🌙 關燈睡覺';
-    sleepBtn.className = p.sleeping ? 'btn btn-danger' : 'btn btn-dark';
-
-    const statusBadge = document.getElementById('statusBadge');
-    if (p.dead) statusBadge.textContent = '狀態：已離世';
-    else if (p.sleeping) statusBadge.textContent = '狀態：熟睡中 zZ';
-    else if (p.health < 40) statusBadge.textContent = '狀態：生命危險！';
-    else if (p.hunger < 30) statusBadge.textContent = '狀態：非常飢餓';
-    else statusBadge.textContent = '狀態：健康活力';
-
-    ['hunger', 'happy', 'clean', 'health'].forEach(k => {
-      const v = Math.round(p[k]);
-      document.getElementById(k + 'Txt').textContent = v + '%';
-      document.getElementById(k + 'Bar').style.width = v + '%';
-    });
-    document.getElementById('expTxt').textContent = `${Math.floor(p.exp)} (Lv.${st.lv})`;
-    const nextMin = STAGES[st.lv] ? STAGES[st.lv].min : 350;
-    document.getElementById('expBar').style.width = Math.min(100, (p.exp / nextMin) * 100) + '%';
-
-    const poopArea = document.getElementById('poopArea');
-    poopArea.innerHTML = '';
-    for (let i = 0; i < p.poops; i++) {
-      const span = document.createElement('span');
-      span.className = 'poop-item';
-      span.textContent = '💩';
-      span.title = '點擊清理大便';
-      span.onclick = () => {
-        p.poops = Math.max(0, p.poops - 1);
-        p.clean = Math.min(100, p.clean + 14);
-        addExp(8);
-        state.coins += 5;
-        playTone(620, 0.08);
-        floatText('✨ 清理完成 +5金幣');
-        saveState(); render();
-      };
-      poopArea.appendChild(span);
-    }
-
-    const overlay = document.getElementById('memorialOverlay');
-    if (p.dead) {
-      overlay.classList.add('open');
-      document.getElementById('deadTitle').textContent = `${sp.name}（${sp.nick}）因照料不周離開了…`;
-    } else {
-      overlay.classList.remove('open');
-    }
-  }
-
-  function petTouch() {
-    const p = curPet();
-    if (p.dead) return;
-    if (p.sleeping) { floatText('zZ 睡著了…按「起床重睡」叫醒牠'); return; }
-    p.happy = Math.min(100, p.happy + 8);
-    addExp(4);
-    const actor = document.getElementById('petActor');
-    actor.classList.remove('jump'); void actor.offsetWidth; actor.classList.add('jump');
-    playTone(540, 0.1);
-    floatText('💕 開心互動 +4經驗');
-    saveState(); render();
-  }
-
-  function feedPet() {
-    const p = curPet();
-    if (p.dead) return;
-    if (state.feed <= 0) { floatText('飼料不足！去小遊戲賺錢買吧'); return; }
-    if (p.sleeping) { floatText('還在睡覺喔！'); return; }
-    state.feed -= 1;
-    p.hunger = Math.min(100, p.hunger + 30);
-    p.happy = Math.min(100, p.happy + 10);
-    p.health = Math.min(100, p.health + 8);
-    if (Math.random() < 0.65) p.poops += 1;
-    addExp(18);
-    playTone(440, 0.12);
-    floatText(`🍖 吃飽了！(${curSpecies().food})`);
-    addChat('pet', `謝謝主人餵我吃 ${curSpecies().food}，超好吃！`);
-    saveState(); render();
-  }
-
-  function cleanAllPoop() {
-    const p = curPet();
-    if (p.dead) return;
-    const count = p.poops;
-    p.poops = 0;
-    p.clean = 100;
-    p.happy = Math.min(100, p.happy + 8);
-    const reward = count * 5 + 5;
-    state.coins += reward;
-    addExp(12 + count * 4);
-    playTone(700, 0.12);
-    floatText(`🫧 棲地超乾淨！+${reward}金幣`);
-    saveState(); render();
-  }
-
-  function useAbility() {
-    const p = curPet();
-    const sp = curSpecies();
-    if (p.dead) return;
-    if (p.sleeping) { floatText('睡覺時無法使用能力喔！'); return; }
-    if (p.hunger < 15) { floatText('肚子太餓沒力氣，先餵食吧！'); return; }
-    p.hunger = Math.max(0, p.hunger - 10);
-    p.happy = Math.min(100, p.happy + 6);
-    const earn = sp.id === 'dragon' ? 35 : sp.group === '蠕動生物' ? 24 : 20;
-    state.coins += earn;
-    addExp(20);
-    const actor = document.getElementById('petActor');
-    actor.classList.remove('jump'); void actor.offsetWidth; actor.classList.add('jump');
-    playTone(580, 0.15, 'triangle');
-    floatText(`⚡ ${sp.ability}！+${earn}金幣`);
-    addChat('pet', `我發揮了「${sp.ability}」能力！${sp.abilityDesc}，幫主人賺到 ${earn} 金幣！`);
-    saveState(); render();
-  }
-
-  function toggleSleep() {
-    const p = curPet();
-    if (p.dead) return;
-    if (!p.sleeping) {
-      p.sleeping = true;
-      floatText('🌙 晚安，進入熟睡…');
-      addChat('sys', '你關上了燈，寵物進入睡眠恢復體力。');
-    } else {
-      p.sleeping = false;
-      p.happy = Math.max(0, p.happy - 8);
-      speakRoughWakeUp();
-      const stage = document.getElementById('stage');
-      stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
-      const actor = document.getElementById('petActor');
-      actor.classList.remove('jump'); void actor.offsetWidth; actor.classList.add('jump');
-      floatText('📢 起床！重睡！');
-      addChat('user', '起床！重睡！');
-      addChat('pet', '哇啊啊！！嚇死我了！幹嘛這麼大聲叫我起床重睡啦！');
-    }
-    saveState(); render();
-  }
-
-  function quickChat(text) {
-    document.getElementById('chatInput').value = text;
-    sendChat();
-  }
-
-  function sendChat() {
-    const input = document.getElementById('chatInput');
-    const txt = input.value.trim();
-    if (!txt) return;
-    input.value = '';
-    addChat('user', txt);
-
-    const sp = curSpecies();
-    const p = curPet();
-    let reply = '';
-    if (p.dead) reply = '（靜悄悄的，沒有回應…）';
-    else if (p.sleeping) reply = 'zZzZ…（好像在說夢話，按「起床重睡」可以叫醒牠）';
-    else if (txt.includes('吃')) reply = `我最喜歡吃「${sp.food}」！記得定期餵我喔。`;
-    else if (txt.includes('生態') || txt.includes('幫助') || txt.includes('能力')) reply = `我的專屬能力是「${sp.ability}」！${sp.abilityDesc}。`;
-    else if (txt.includes('照顧') || txt.includes('養')) reply = `飼養我的小撇步：${sp.care}`;
-    else if (txt.includes('冷知識') || txt.includes('知識')) reply = `【生態冷知識】${sp.trivia}`;
-    else if (p.hunger < 30) reply = '主人～我肚子好餓喔，快給我吃飼料嘛！';
-    else {
-      reply = `嘻嘻，謝謝主人跟我聊天！我們現在關係越來越好囉（經驗 +5）`;
-      addExp(5);
-      p.happy = Math.min(100, p.happy + 5);
-    }
-    setTimeout(() => { addChat('pet', reply); saveState(); render(); }, 280);
-  }
-
-  function forceDangerTest() {
-    const p = curPet();
-    p.health = 0; p.dead = true; chantProgress = 0;
-    document.getElementById('memorialStep1').classList.remove('hidden');
-    document.getElementById('memorialStep2').classList.add('hidden');
-    document.getElementById('chantCount').textContent = '0';
-    document.getElementById('chantText').textContent = '';
-    saveState(); render();
-  }
-
-  function hitWoodenFish() {
-    playTone(420, 0.06, 'triangle', 0.25);
-    chantProgress += 1;
-    document.getElementById('chantCount').textContent = chantProgress;
-    document.getElementById('chantText').textContent = CHANT_PHRASES[chantProgress % CHANT_PHRASES.length];
-    if (chantProgress >= 10) {
-      setTimeout(() => {
-        document.getElementById('memorialStep1').classList.add('hidden');
-        document.getElementById('memorialStep2').classList.remove('hidden');
-        reviveIndex = 0; reviveScore = 0; renderReviveQuiz();
-      }, 450);
-    }
-  }
-
-  function renderReviveQuiz() {
-    const box = document.getElementById('reviveQuizBox');
-    if (reviveIndex >= 3) {
-      if (reviveScore >= 2) {
-        box.innerHTML = `<h3 style="color:var(--primary);">✅ 通過測驗（${reviveScore}/3）！</h3>
-          <p style="margin:8px 0;">你已經學會正確照顧生命，現在可以重新領養新夥伴了！</p>
-          <button class="btn btn-primary" onclick="revivePet()">🎉 重新領養</button>`;
-      } else {
-        box.innerHTML = `<h3 style="color:var(--danger);">❌ 未通過（${reviveScore}/3）</h3>
-          <p style="margin:8px 0;">請再試一次，這次要記得怎麼照顧動物喔！</p>
-          <button class="btn btn-accent" onclick="reviveIndex=0;reviveScore=0;renderReviveQuiz();">🔄 重新測驗</button>`;
-      }
-      return;
-    }
-    const q = TRIVIA_LIST[(reviveIndex + Math.floor(Math.random() * TRIVIA_LIST.length)) % TRIVIA_LIST.length];
-    box.innerHTML = `<p style="font-weight:700; margin-bottom:6px;">第 ${reviveIndex + 1} / 3 題：${q.q}</p>` +
-      q.opts.map((opt, idx) => `<button class="quiz-option" onclick="answerReviveQuiz(${idx}, ${q.a})">${opt}</button>`).join('');
-  }
-
-  function answerReviveQuiz(pick, ans) {
-    if (pick === ans) { reviveScore++; playTone(660, 0.12); }
-    else { playTone(200, 0.2, 'sawtooth'); }
-    reviveIndex++; renderReviveQuiz();
-  }
-
-  function revivePet() {
-    state.pets[state.currentId] = defaultPetState();
-    chantProgress = 0;
-    addChat('sys', `你已完成超渡並通過測驗，重新領養了一隻新的 ${curSpecies().name}！請好好照顧牠。`);
-    saveState(); render();
-  }
-
-  function toggleSpeed() {
-    speed = speed === 1 ? 3 : speed === 3 ? 0 : 1;
-    document.getElementById('speedBtn').textContent = speed === 0 ? '時間：暫停' : `時間：${speed}x`;
-  }
-
-  setInterval(() => {
-    if (speed === 0) return;
-    const p = curPet();
-    if (p.dead) return;
-    const d = 0.35 * speed;
-    if (p.sleeping) {
-      p.health = Math.min(100, p.health + 0.6 * speed);
-      p.hunger = Math.max(0, p.hunger - d * 0.4);
-    } else {
-      p.hunger = Math.max(0, p.hunger - d * 1.1);
-      p.clean = Math.max(0, p.clean - d * (0.6 + p.poops * 0.6));
-      p.happy = Math.max(0, p.happy - d * 0.7);
-      if (p.hunger < 15 || p.clean < 15) p.health = Math.max(0, p.health - d * 2.2);
-      else p.health = Math.min(100, p.health + d * 0.2);
-    }
-    if (p.health <= 0) {
-      p.dead = true; chantProgress = 0;
-      document.getElementById('memorialStep1').classList.remove('hidden');
-      document.getElementById('memorialStep2').classList.add('hidden');
-    }
-    saveState(); render();
-  }, 1000);
-
-  function switchTab(name, btn) {
-    document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-    document.getElementById('tab-' + name).classList.remove('hidden');
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    if (name === 'roster') renderRoster();
-    if (name === 'shop') renderShop();
-    if (name === 'guide') renderGuide();
-    if (name === 'games') loadTriviaQuiz();
-  }
-
-  function renderRoster() {
-    const groups = ['全部', '蠕動生物', '昆蟲類', '節肢類', '海洋生物', '哺乳類', '鳥類', '爬蟲類', '兩棲類', '奇幻生物'];
-    document.getElementById('filterRow').innerHTML = groups.map(g =>
-      `<button class="btn ${activeFilter === g ? 'btn-primary' : ''}" onclick="activeFilter='${g}';renderRoster()">${g}</button>`
-    ).join('');
-
-    const list = activeFilter === '全部' ? SPECIES : SPECIES.filter(s => s.group === activeFilter);
-    document.getElementById('rosterGrid').innerHTML = list.map(s => {
-      const p = state.pets[s.id] || defaultPetState();
-      const st = getStage(p.exp);
-      return `<div class="species-card ${s.id === state.currentId ? 'active' : ''}" onclick="selectSpecies('${s.id}')">
-        <div class="species-emoji">${p.dead ? '🪦' : s.emoji}</div>
-        <h4>${s.name}（${s.nick}）</h4>
-        <small>${s.group} · ${st.name}</small>
-        <small style="color:var(--primary-dark);">能力：${s.ability}</small>
-      </div>`;
-    }).join('');
-  }
-
-  function selectSpecies(id) {
-    state.currentId = id;
-    saveState(); render();
-    document.querySelectorAll('.tab-btn')[0].click();
-    addChat('sys', `已切換到 ${curSpecies().name} 的棲地（${curSpecies().habitatName}）。`);
-  }
-
-  function renderShop() {
-    document.getElementById('shopGrid').innerHTML = SHOP_ITEMS.map((item, i) => `
-      <div class="item-card">
-        <div><h4>${item.name}</h4><p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">${item.desc}</p></div>
-        <button class="btn btn-accent" onclick="buyItem(${i})">💰 ${item.price} 購買</button>
-      </div>
-    `).join('');
-  }
-
-  function buyItem(idx) {
-    const item = SHOP_ITEMS[idx];
-    if (state.coins < item.price) { alert('金幣不足！去小遊戲賺錢吧～'); return; }
-    state.coins -= item.price;
-    item.action(); playTone(720, 0.12);
-    saveState(); render();
-  }
-
-  function renderGuide() {
-    document.getElementById('guideGrid').innerHTML = SPECIES.map(s => `
-      <div class="item-card">
-        <h4>${s.emoji} ${s.name}（${s.group}）</h4>
-        <p style="font-size:0.84rem;"><b>生態能力：</b>${s.ability}（${s.abilityDesc}）</p>
-        <p style="font-size:0.84rem;"><b>主食：</b>${s.food}</p>
-        <p style="font-size:0.84rem;"><b>飼養要點：</b>${s.care}</p>
-        <p style="font-size:0.82rem; color:var(--primary-dark);"><b>冷知識：</b>${s.trivia}</p>
-      </div>
-    `).join('');
-  }
-
-  // Mini Game 1
-  const canvas = document.getElementById('catchCanvas');
-  const ctx = canvas.getContext('2d');
-  let gameLoop = null, gameTimer = null;
-  let basketX = 230, gameScore = 0, gameTime = 30, drops = [];
-
-  canvas.addEventListener('pointermove', e => {
-    const r = canvas.getBoundingClientRect();
-    basketX = ((e.clientX - r.left) / r.width) * canvas.width - 32;
-  });
-
-  function startCatchGame() {
-    clearInterval(gameLoop); clearInterval(gameTimer);
-    gameScore = 0; gameTime = 30; drops = [];
-    document.getElementById('gameScore').textContent = gameScore;
-    document.getElementById('gameTime').textContent = gameTime;
-
-    gameTimer = setInterval(() => {
-      gameTime--;
-      document.getElementById('gameTime').textContent = gameTime;
-      if (gameTime <= 0) {
-        clearInterval(gameLoop); clearInterval(gameTimer);
-        state.coins += gameScore; saveState(); render();
-        alert(`時間到！本次採集賺得 ${gameScore} 金幣！`);
-      }
-    }, 1000);
-
-    gameLoop = setInterval(() => {
-      if (Math.random() < 0.08) {
-        const isTrash = Math.random() < 0.28;
-        drops.push({ x: Math.random() * 480 + 20, y: 0, speed: 3 + Math.random() * 2.5, icon: isTrash ? '🥤' : (Math.random() < 0.5 ? '🍎' : '🍃'), trash: isTrash });
-      }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = '30px sans-serif';
-      for (let i = drops.length - 1; i >= 0; i--) {
-        const d = drops[i]; d.y += d.speed;
-        ctx.fillText(d.icon, d.x, d.y);
-        if (d.y > 235 && d.y < 270 && d.x > basketX - 18 && d.x < basketX + 68) {
-          if (d.trash) { gameTime = Math.max(0, gameTime - 5); playTone(180, 0.15, 'sawtooth'); }
-          else { gameScore += 10; playTone(600, 0.08); }
-          document.getElementById('gameScore').textContent = gameScore;
-          drops.splice(i, 1);
-        } else if (d.y > 290) drops.splice(i, 1);
-      }
-      ctx.font = '44px sans-serif';
-      ctx.fillText('🧺', basketX, 266);
-    }, 33);
-  }
-
-  function loadTriviaQuiz() {
-    currentTrivia = TRIVIA_LIST[Math.floor(Math.random() * TRIVIA_LIST.length)];
-    document.getElementById('quizBox').innerHTML =
-      `<p style="font-weight:700; margin-bottom:8px;">${currentTrivia.q}</p>` +
-      currentTrivia.opts.map((opt, idx) => `<button class="quiz-option" onclick="checkTrivia(${idx})">${opt}</button>`).join('');
-  }
-
-  function checkTrivia(idx) {
-    if (idx === currentTrivia.a) {
-      state.coins += 30; playTone(680, 0.15); saveState(); render();
-      alert('✅ 答對了！獲得 +30 金幣！');
-    } else {
-      playTone(220, 0.2, 'sawtooth');
-      alert(`❌ 答錯囉！正確答案是：「${currentTrivia.opts[currentTrivia.a]}」`);
-    }
-    loadTriviaQuiz();
-  }
-
-  addChat('sys', '歡迎來到 25 種生物生態飼育所！目前已新增花園鰻、蟑螂、蜘蛛、蚊子與 8 種會蠕動的生物，快去「選擇物種」看看吧！');
-  render();
-</script>
-</body>
-</html>
+  /* 頂部狀態列 */
+  .hud
